@@ -1,0 +1,52 @@
+:root{
+    --height: calc(100vh - 20px);
+    --primary-bg-color: #443E3A;
+    --secondary-bg-color: #C0957B;
+    --color: #882022;
+}
+
+body{
+    margin: 10px;
+    display: flex;
+    flex-direction: row;
+    background-color: #110D08;
+    user-select: none;
+    color: var(--color);
+}
+
+.input, .output{
+    height: var(--height);
+    background-color: var(--primary-bg-color);
+    border-radius: 3px;
+}
+
+.input{
+    width: 40vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.input > div{
+    margin: 10px;
+    padding: 10px;
+    background-color: var(--secondary-bg-color);
+    border-radius: 2px;
+    width: max(200px, 25vw);
+}
+
+.input > div:nth-child(1){
+    margin-top: 10vh;
+}
+
+.sizer{
+    width: 5px;
+    margin: 0 5px 0 5px;
+    height: var(--height);
+    background-color: #3E1011;
+    cursor: col-resize;
+}
+
+.output{
+    width: 60vw;
+}

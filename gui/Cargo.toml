@@ -1,5 +1,5 @@
 [package]
-name = "version-control-gui-ui"
+name = "gui"
 version = "0.1.0"
 edition = "2024"
 
@@ -14,6 +14,7 @@ serde-wasm-bindgen = "0.6"
 console_error_panic_hook = "0.1.7"
 leptos-use = "0.20.0"
 leptos-use-window-size = "0.20.1"
+reqwest = "0.13.5"
 
 [workspace]
 members = ["src-tauri"]

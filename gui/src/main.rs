@@ -1,9 +1,7 @@
-mod component;
-
-use crate::component::save::*;
-use crate::component::acces::*;
-use crate::component::sizer::*;
-use crate::component::load::*;
+use gui::component::save::*;
+use gui::component::acces::*;
+use gui::component::sizer::*;
+use gui::component::load::*;
 
 use leptos::prelude::*;
 

@@ -2,10 +2,17 @@ package src
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 )
 
 func receive(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
-	fmt.Printf("\nvalue: %v", r.Body)
+
+	data, err := io.ReadAll(r.Body)
+	if err != nil {
+		fmt.Printf("{:?}", err)
+	}
+
+	fmt.Printf("{:?}", data)
 }

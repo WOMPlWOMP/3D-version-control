@@ -4,11 +4,11 @@ use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen::prelude::*;
 
 pub async fn send_file(file: web_sys::File) -> String{
-    let array_puffer_promise: JsFuture = file
+    let array_buffer_promise: JsFuture = file
         .array_buffer()
         .into();
     
-    let array_buffer: JsValue = array_puffer_promise
+    let array_buffer: JsValue = array_buffer_promise
         .await
         .expect("error");
     
@@ -17,8 +17,7 @@ pub async fn send_file(file: web_sys::File) -> String{
 
     let client = Client::new();
     let _response = client
-        .post("http://localhost/api/post")
-        .header("token", "token")
+        .post("http://localhost:8080/api/send")
         .body(data)
         .send()
         .await;

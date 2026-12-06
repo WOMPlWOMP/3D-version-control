@@ -3,7 +3,7 @@ use reqwest::Client;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen::prelude::*;
 
-pub async fn send_file(file: web_sys::File) -> String{
+pub async fn send_file(file: web_sys::File) -> Result<(), String> {
     let array_buffer_promise: JsFuture = file
         .array_buffer()
         .into();
@@ -16,11 +16,11 @@ pub async fn send_file(file: web_sys::File) -> String{
         .to_vec();
 
     let client = Client::new();
-    let _response = client
+    let response = client
         .post("http://localhost:8080/api/send")
         .body(data)
         .send()
         .await;
 
-    "".to_string()
+    Ok(())
 }

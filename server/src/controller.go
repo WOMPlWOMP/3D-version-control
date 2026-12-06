@@ -16,3 +16,7 @@ func receive(w http.ResponseWriter, r *http.Request) {
 
 	fmt.Printf("{:?}", data)
 }
+
+func generate(w http.ResponseWriter, r *http.Request) {
+
+}

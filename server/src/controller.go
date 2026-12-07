@@ -1,7 +1,6 @@
 package src
 
 import (
-	"fmt"
 	"io"
 	"net/http"
 )
@@ -11,12 +10,36 @@ func receive(w http.ResponseWriter, r *http.Request) {
 
 	data, err := io.ReadAll(r.Body)
 	if err != nil {
-		fmt.Printf("{:?}", err)
+		w.WriteHeader(http.StatusFailedDependency)
+		return
 	}
 
-	fmt.Printf("{:?}", data)
+	token := r.Header.Get("token")
+	if token != "" {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	if !exists(token) {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	if !saveFile(token, data) {
+		w.WriteHeader(http.StatusConflict)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 func generate(w http.ResponseWriter, r *http.Request) {
+	enableCors(w)
 
+	token := generateToken()
+
+	saveUser(token)
+
+	w.Header().Add("token", token)
+	w.WriteHeader(http.StatusOK)
 }

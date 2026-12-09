@@ -17,11 +17,11 @@ func generateToken() string {
 	return uuid.New().String()
 }
 
-func saveUser(token string) {
+func saveUser(token string) bool {
 	db, err := sql.Open("sqlite", "../db/server.db")
 
 	if err != nil {
-		return
+		return false
 	}
 
 	sql := `
@@ -29,7 +29,20 @@ func saveUser(token string) {
 		VALUES(?)
 	`
 
-	db.Exec(sql, token)
+	rows, err := db.Exec(sql, token)
+
+	defer db.Close()
+
+	if err != nil {
+		return false
+	}
+
+	res, err := rows.RowsAffected()
+	if err != nil {
+		return false
+	}
+
+	return res > 0
 }
 
 func exists(token string) bool {
@@ -45,18 +58,15 @@ func exists(token string) bool {
 		WHERE token = ?
 	`
 
-	rows, err := db.Exec(sql, token)
+	res, err := db.Query(sql, token)
+
+	defer db.Close()
 
 	if err != nil {
 		return false
 	}
 
-	res, err := rows.RowsAffected()
-	if err != nil {
-		return false
-	}
-
-	return res > 0
+	return res != nil
 }
 
 func saveFile(token string, data []byte) bool {
@@ -90,8 +100,15 @@ func saveFileIDdb(token string, fileID string) bool {
 		INSERT INTO files
 		VALUES (?, ?)
 	`
+	succed, id := getUserID(token)
 
-	rows, err := db.Exec(sql, fileID, token)
+	if !succed {
+		return false
+	}
+
+	rows, err := db.Exec(sql, fileID, id)
+
+	defer db.Close()
 
 	if err != nil {
 		return false
@@ -103,4 +120,40 @@ func saveFileIDdb(token string, fileID string) bool {
 	}
 
 	return res > 0
+}
+
+func getUserID(token string) (succed bool, id int) {
+	succed = true
+	id = -1
+
+	db, err := sql.Open("sqlite", "../db/server.db")
+
+	if err != nil {
+		succed = false
+		return
+	}
+
+	sql := `
+		SELECT id
+		FROM users
+		WHERE token = ?
+	`
+
+	res, err := db.Query(sql, token)
+
+	defer db.Close()
+
+	if err != nil {
+		succed = false
+		return
+	}
+
+	dbErr := res.Scan(&id)
+
+	if dbErr != nil {
+		succed = false
+		return
+	}
+
+	return
 }

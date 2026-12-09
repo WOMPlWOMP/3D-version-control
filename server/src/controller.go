@@ -38,7 +38,10 @@ func generate(w http.ResponseWriter, r *http.Request) {
 
 	token := generateToken()
 
-	saveUser(token)
+	if !saveUser(token) {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 
 	w.Header().Add("token", token)
 	w.WriteHeader(http.StatusOK)

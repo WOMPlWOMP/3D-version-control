@@ -72,5 +72,35 @@ func saveFile(token string, data []byte) bool {
 		return false
 	}
 
+	if !saveFileIDdb(token, fileID) {
+		return false
+	}
+
 	return true
+}
+
+func saveFileIDdb(token string, fileID string) bool {
+	db, err := sql.Open("sqlite", "../db/server.db")
+
+	if err != nil {
+		return false
+	}
+
+	sql := `
+		INSERT INTO files
+		VALUES (?, ?)
+	`
+
+	rows, err := db.Exec(sql, fileID, token)
+
+	if err != nil {
+		return false
+	}
+
+	res, err := rows.RowsAffected()
+	if err != nil {
+		return false
+	}
+
+	return res > 0
 }

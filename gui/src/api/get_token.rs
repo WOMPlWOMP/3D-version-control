@@ -4,7 +4,7 @@ pub async fn generate_token() -> Result<String, ()> {
     let client = Client::new();
 
     let response = client
-        .get("http://localhost:8080/api/token")
+        .get("http://localhost:80/api/token")
         .send()
         .await;
 

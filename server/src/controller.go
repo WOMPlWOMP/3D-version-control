@@ -36,7 +36,7 @@ func receive(w http.ResponseWriter, r *http.Request) {
 func generate(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
 
-	token := generateToken()
+	token := generateID()
 
 	if !saveUser(token) {
 		w.WriteHeader(http.StatusInternalServerError)

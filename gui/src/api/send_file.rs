@@ -17,7 +17,7 @@ pub async fn send_file(file: web_sys::File) -> Result<(), String> {
 
     let client = Client::new();
     let response = client
-        .post("http://localhost:8080/api/send")
+        .post("http://localhost:80/api/send")
         .body(data)
         .send()
         .await;

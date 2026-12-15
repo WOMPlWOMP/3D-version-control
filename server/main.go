@@ -15,7 +15,7 @@ func main() {
 	port := env.Int("PORT", 80)
 
 	src.Handler()
-	fmt.Printf("Server listens on port %v", port)
+	fmt.Printf("Server listens on port %v\n", port)
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%v", port), nil))
 }
 

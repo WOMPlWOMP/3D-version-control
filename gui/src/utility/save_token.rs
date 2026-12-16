@@ -3,7 +3,7 @@ use crate::api::get_token::*;
 
 use keyring::v1::*;
 
-pub async fn store_token() {
+pub async fn store_token() -> () {
     let result = generate_token().await;
 
     let token = match result {

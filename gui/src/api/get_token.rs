@@ -3,10 +3,15 @@ use reqwest::Client;
 pub async fn generate_token() -> Result<String, ()> {
     let client = Client::new();
 
-    let response = client
+    let res = client
         .get("http://localhost:80/api/token")
         .send()
         .await;
 
-    Ok("".to_string())
+    let token: String = match res {
+        Ok(data) => data.headers().get("Token").unwrap(),
+        Err(_) => "",
+    };
+
+    Ok(token)
 }

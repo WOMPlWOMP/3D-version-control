@@ -43,6 +43,6 @@ func generate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Add("token", token)
+	w.Header().Set("token", token)
 	w.WriteHeader(http.StatusOK)
 }

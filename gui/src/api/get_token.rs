@@ -8,7 +8,7 @@ pub async fn generate_token() -> Result<String, reqwest::Error> {
         .send()
         .await?;
 
-    let token = res.headers().get("Token").expect("error").to_str().unwrap();
+    let token = res.headers().get("token").unwrap().to_str().unwrap();
 
     Ok(token.to_string())
 }

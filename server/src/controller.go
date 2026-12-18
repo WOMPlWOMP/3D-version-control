@@ -15,7 +15,7 @@ func receive(w http.ResponseWriter, r *http.Request) {
 	}
 
 	token := r.Header.Get("token")
-	if token != "" {
+	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}

@@ -38,7 +38,7 @@ func exists(token string) bool {
 
 func saveFileIDdb(token string, fileID string) bool {
 	sql := `
-		INSERT INTO files
+		INSERT INTO files (file_id, user_id)
 		VALUES (?, ?)
 	`
 	succed, id := getUserID(token)
@@ -78,6 +78,7 @@ func getUserID(token string) (succed bool, id int) {
 		return
 	}
 
+	res.Next()
 	dbErr := res.Scan(&id)
 
 	if dbErr != nil {

@@ -18,19 +18,22 @@ func generateID() string {
 }
 
 func saveFile(token string, data []byte) bool {
-	dirErr := os.Mkdir(token, 0777)
-	if dirErr != nil {
-		return false
+	_, err := os.ReadDir(fmt.Sprintf("file/%v", token))
+	if err != nil {
+		dirErr := os.Mkdir(fmt.Sprintf("file/%v", token), 0777)
+		if dirErr != nil {
+			return false
+		}
 	}
 
 	fileID := generateID()
 
-	writeErr := os.WriteFile(fmt.Sprintf("%v/%v", token, fileID), data, 0777)
-	if writeErr != nil {
+	if !saveFileIDdb(token, fileID) {
 		return false
 	}
 
-	if !saveFileIDdb(token, fileID) {
+	writeErr := os.WriteFile(fmt.Sprintf("file/%v/%v", token, fileID), data, 0777)
+	if writeErr != nil {
 		return false
 	}
 

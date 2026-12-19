@@ -135,3 +135,33 @@ func getFilesID(token string, w http.ResponseWriter) error {
 
 	return nil
 }
+
+func getFile(token string, file_id string, w http.ResponseWriter) error {
+	user_id, err := getUserID(token)
+	if err != nil {
+		return err
+	}
+
+	sql := `
+		SELECT * 
+		FROM files
+		WHERE file_id = ? AND user_id = ?
+	`
+
+	rows, err := DB.Exec(sql, file_id, user_id)
+	if err != nil {
+		return err
+	}
+
+	res, err := rows.RowsAffected()
+	if err != nil || res == 1 {
+		return err
+	}
+
+	fileErr := sendFile(user_id, file_id, w)
+	if fileErr != nil {
+		return fileErr
+	}
+
+	return nil
+}

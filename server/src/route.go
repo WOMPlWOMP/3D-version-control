@@ -7,7 +7,9 @@ import (
 func Handler() {
 	loadDatabase()
 
-	http.HandleFunc("/api/send", receive)
-	http.HandleFunc("/api/token", generate)
-	http.HandleFunc("/api/files", files)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/send", receive)
+	mux.HandleFunc("/api/token", generate)
+	mux.HandleFunc("/api/files", files)
+	mux.HandleFunc("/api/files/{id}", file)
 }

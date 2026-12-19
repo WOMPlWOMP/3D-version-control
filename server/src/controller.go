@@ -44,7 +44,7 @@ func generate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("token", token)
-	w.WriteHeader(http.StatusOK)
+	w.WriteHeader(http.StatusCreated)
 }
 
 func files(w http.ResponseWriter, r *http.Request) {
@@ -59,4 +59,23 @@ func files(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func file(w http.ResponseWriter, r *http.Request) {
+	token := r.Header.Get("token")
+	if token == "" {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	id := r.PathValue("id")
+	err := getFile(token, id, w)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }

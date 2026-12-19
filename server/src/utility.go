@@ -45,3 +45,17 @@ func writeBytes(files []string, w http.ResponseWriter) {
 		w.Write([]byte(v))
 	}
 }
+
+func sendFile(user_id int, file_id string, w http.ResponseWriter) error {
+	data, err := os.ReadFile(fmt.Sprintf("file/%v/%v", user_id, file_id))
+	if err != nil {
+		return err
+	}
+
+	res, err := w.Write(data)
+	if err != nil || res < 0 {
+		return err
+	}
+
+	return nil
+}

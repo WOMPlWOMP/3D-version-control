@@ -1,5 +1,10 @@
 package src
 
+import (
+	"errors"
+	"net/http"
+)
+
 func saveUser(token string) bool {
 	sql := `
 		INSERT INTO users (token)
@@ -46,9 +51,9 @@ func saveFileIDdb(token string, fileID string) bool {
 		INSERT INTO files (file_id, user_id)
 		VALUES (?, ?);
 	`
-	succed, id := getUserID(token)
+	id, err := getUserID(token)
 
-	if !succed {
+	if err != nil {
 		return false
 	}
 
@@ -66,9 +71,8 @@ func saveFileIDdb(token string, fileID string) bool {
 	return res > 0
 }
 
-func getUserID(token string) (succed bool, id int) {
-	succed = true
-	id = -1
+func getUserID(token string) (int, error) {
+	var id int = -1
 
 	sql := `
 		SELECT id
@@ -79,9 +83,55 @@ func getUserID(token string) (succed bool, id int) {
 	err := DB.QueryRow(sql, token).Scan(&id)
 
 	if err != nil {
-		succed = false
-		return
+		return id, err
 	}
 
-	return
+	return id, nil
+}
+
+func getFiles(id int) ([]string, error) {
+	sql := `
+		SELECT file_id
+		FROM files
+		WHERE user_id = ?
+	`
+
+	res, err := DB.Query(sql, id)
+	if err != nil {
+		return nil, err
+	}
+
+	var temp []string
+
+	for res.Next() {
+		var fileName string
+
+		err := res.Scan(&fileName)
+		if err == nil && res.Err() == nil {
+			temp = append(temp, fileName)
+		}
+	}
+
+	if len(temp) < 1 {
+		return nil, errors.New("No files exists to this user")
+	}
+
+	return temp, nil
+}
+
+func getFilesID(token string, w http.ResponseWriter) error {
+	id, err := getUserID(token)
+	if err != nil {
+		return err
+	}
+
+	files, err := getFiles(id)
+
+	if err != nil {
+		return err
+	}
+
+	writeBytes(files, w)
+
+	return nil
 }

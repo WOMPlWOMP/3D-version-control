@@ -39,3 +39,9 @@ func saveFile(token string, data []byte) bool {
 
 	return true
 }
+
+func writeBytes(files []string, w http.ResponseWriter) {
+	for _, v := range files {
+		w.Write([]byte(v))
+	}
+}

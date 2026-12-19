@@ -17,12 +17,12 @@ func loadDatabase() {
 
 	sql := `
 		CREATE TABLE IF NOT EXISTS users (
-			id INTEGER AUTO_INCREMENT PRIMARY KEY,
+			id INTEGER PRIMARY KEY,
 			token VARCHAR(255)
 		);
 
 		CREATE TABLE IF NOT EXISTS files (
-			id INTEGER AUTO_INCREMENT PRIMARY KEY,
+			id INTEGER PRIMARY KEY,
 			file_id VARCHAR(255),
 			user_id INTEGER REFERENCES users(id)
 		);

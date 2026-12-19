@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"server/src"
 
-	_ "github.com/glebarez/go-sqlite"
 	env "go-slim.dev/env"
+	_ "modernc.org/sqlite"
 )
 
 func main() {

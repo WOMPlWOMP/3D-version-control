@@ -3,7 +3,7 @@ package src
 func saveUser(token string) bool {
 	sql := `
 		INSERT INTO users (token)
-		VALUES(?)
+		VALUES(?);
 	`
 
 	rows, err := DB.Exec(sql, token)
@@ -22,24 +22,29 @@ func saveUser(token string) bool {
 
 func exists(token string) bool {
 	sql := `
-		SELECT * 
+		SELECT *
 		FROM users
-		WHERE token = ?
+		WHERE token = ?;
 	`
 
-	res, err := DB.Query(sql, token)
+	rows, err := DB.Exec(sql, token)
 
 	if err != nil {
 		return false
 	}
 
-	return res != nil
+	res, err := rows.RowsAffected()
+	if err != nil {
+		return false
+	}
+
+	return res > 0
 }
 
 func saveFileIDdb(token string, fileID string) bool {
 	sql := `
 		INSERT INTO files (file_id, user_id)
-		VALUES (?, ?)
+		VALUES (?, ?);
 	`
 	succed, id := getUserID(token)
 
@@ -68,20 +73,12 @@ func getUserID(token string) (succed bool, id int) {
 	sql := `
 		SELECT id
 		FROM users
-		WHERE token = ?
+		WHERE token = ?;
 	`
 
-	res, err := DB.Query(sql, token)
+	err := DB.QueryRow(sql, token).Scan(&id)
 
 	if err != nil {
-		succed = false
-		return
-	}
-
-	res.Next()
-	dbErr := res.Scan(&id)
-
-	if dbErr != nil {
 		succed = false
 		return
 	}

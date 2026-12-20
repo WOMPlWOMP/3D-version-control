@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func saveUser(token string) bool {
+func saveUser(token string) error {
 	sql := `
 		INSERT INTO users (token)
 		VALUES(?);
@@ -14,18 +14,22 @@ func saveUser(token string) bool {
 	rows, err := DB.Exec(sql, token)
 
 	if err != nil {
-		return false
+		return err
 	}
 
 	res, err := rows.RowsAffected()
 	if err != nil {
-		return false
+		return err
 	}
 
-	return res > 0
+	if res < 1 {
+		return errors.New("DB error")
+	}
+
+	return nil
 }
 
-func exists(token string) bool {
+func exists(token string) error {
 	sql := `
 		SELECT *
 		FROM users
@@ -35,18 +39,22 @@ func exists(token string) bool {
 	rows, err := DB.Exec(sql, token)
 
 	if err != nil {
-		return false
+		return err
 	}
 
 	res, err := rows.RowsAffected()
 	if err != nil {
-		return false
+		return err
 	}
 
-	return res > 0
+	if res < 1 {
+		return errors.New("No user found")
+	}
+
+	return nil
 }
 
-func saveFileIDdb(token string, fileID string) bool {
+func saveFileIDdb(token string, fileID string) error {
 	sql := `
 		INSERT INTO files (file_id, user_id)
 		VALUES (?, ?);
@@ -54,21 +62,25 @@ func saveFileIDdb(token string, fileID string) bool {
 	id, err := getUserID(token)
 
 	if err != nil {
-		return false
+		return err
 	}
 
 	rows, err := DB.Exec(sql, fileID, id)
 
 	if err != nil {
-		return false
+		return err
 	}
 
 	res, err := rows.RowsAffected()
 	if err != nil {
-		return false
+		return err
 	}
 
-	return res > 0
+	if res < 1 {
+		return errors.New("DB error")
+	}
+
+	return nil
 }
 
 func getUserID(token string) (int, error) {
@@ -154,8 +166,12 @@ func getFile(token string, file_id string, w http.ResponseWriter) error {
 	}
 
 	res, err := rows.RowsAffected()
-	if err != nil && res != 1 {
+	if err != nil {
 		return err
+	}
+
+	if res < 1 {
+		return errors.New("DB error")
 	}
 
 	fileErr := sendFile(token, file_id, w)

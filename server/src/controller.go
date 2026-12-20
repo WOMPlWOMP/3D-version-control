@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func receive(w http.ResponseWriter, r *http.Request) {
+func fileReceive(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
 
 	data, err := io.ReadAll(r.Body)
@@ -20,23 +20,26 @@ func receive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !exists(token) {
+	exErr := exists(token)
+	if exErr != nil {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
 
-	if !saveFile(token, data) {
+	saveErr := saveFile(token, data)
+	if saveErr != nil {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}
 }
 
-func generate(w http.ResponseWriter, r *http.Request) {
+func token(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
 
 	token := generateID()
 
-	if !saveUser(token) {
+	err := saveUser(token)
+	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -45,7 +48,7 @@ func generate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 }
 
-func files(w http.ResponseWriter, r *http.Request) {
+func filesNames(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
 
 	token := r.Header.Get("token")
@@ -61,7 +64,7 @@ func files(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func file(w http.ResponseWriter, r *http.Request) {
+func fileSend(w http.ResponseWriter, r *http.Request) {
 	enableCors(w)
 
 	token := r.Header.Get("token")

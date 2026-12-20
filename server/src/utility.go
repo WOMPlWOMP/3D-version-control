@@ -10,34 +10,35 @@ import (
 func enableCors(w http.ResponseWriter) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST")
-	w.Header().Set("Access-Control-Expose-Headers", "token")
+	w.Header().Set("Access-Control-Expose-Headers", "Token")
 }
 
 func generateID() string {
 	return uuid.New().String()
 }
 
-func saveFile(token string, data []byte) bool {
+func saveFile(token string, data []byte) error {
 	_, err := os.ReadDir(fmt.Sprintf("file/%v", token))
 	if err != nil {
 		dirErr := os.Mkdir(fmt.Sprintf("file/%v", token), 0777)
 		if dirErr != nil {
-			return false
+			return dirErr
 		}
 	}
 
 	fileID := generateID()
 
-	if !saveFileIDdb(token, fileID) {
-		return false
+	saveErr := saveFileIDdb(token, fileID)
+	if saveErr != nil {
+		return saveErr
 	}
 
 	writeErr := os.WriteFile(fmt.Sprintf("file/%v/%v", token, fileID), data, 0777)
 	if writeErr != nil {
-		return false
+		return writeErr
 	}
 
-	return true
+	return nil
 }
 
 func writeBytes(files []string, w http.ResponseWriter) error {

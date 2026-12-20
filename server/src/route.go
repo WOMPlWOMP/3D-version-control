@@ -4,10 +4,9 @@ import (
 	"net/http"
 )
 
-func Handler() {
+func Handler(mux *http.ServeMux) {
 	loadDatabase()
 
-	mux := http.NewServeMux()
 	mux.HandleFunc("/api/send", receive)
 	mux.HandleFunc("/api/token", generate)
 	mux.HandleFunc("/api/files", files)

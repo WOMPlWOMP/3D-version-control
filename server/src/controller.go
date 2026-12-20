@@ -29,8 +29,6 @@ func receive(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}
-
-	w.WriteHeader(http.StatusOK)
 }
 
 func generate(w http.ResponseWriter, r *http.Request) {
@@ -48,6 +46,8 @@ func generate(w http.ResponseWriter, r *http.Request) {
 }
 
 func files(w http.ResponseWriter, r *http.Request) {
+	enableCors(w)
+
 	token := r.Header.Get("token")
 	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
@@ -59,11 +59,11 @@ func files(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-
-	w.WriteHeader(http.StatusOK)
 }
 
 func file(w http.ResponseWriter, r *http.Request) {
+	enableCors(w)
+
 	token := r.Header.Get("token")
 	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
@@ -76,6 +76,4 @@ func file(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-
-	w.WriteHeader(http.StatusOK)
 }

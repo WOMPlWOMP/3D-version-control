@@ -40,14 +40,19 @@ func saveFile(token string, data []byte) bool {
 	return true
 }
 
-func writeBytes(files []string, w http.ResponseWriter) {
+func writeBytes(files []string, w http.ResponseWriter) error {
 	for _, v := range files {
-		w.Write([]byte(v))
+		_, err := w.Write([]byte(v))
+		if err != nil {
+			return err
+		}
 	}
+
+	return nil
 }
 
-func sendFile(user_id int, file_id string, w http.ResponseWriter) error {
-	data, err := os.ReadFile(fmt.Sprintf("file/%v/%v", user_id, file_id))
+func sendFile(token string, file_id string, w http.ResponseWriter) error {
+	data, err := os.ReadFile(fmt.Sprintf("file/%v/%v", token, file_id))
 	if err != nil {
 		return err
 	}

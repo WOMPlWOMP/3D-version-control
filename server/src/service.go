@@ -154,11 +154,11 @@ func getFile(token string, file_id string, w http.ResponseWriter) error {
 	}
 
 	res, err := rows.RowsAffected()
-	if err != nil || res == 1 {
+	if err != nil && res != 1 {
 		return err
 	}
 
-	fileErr := sendFile(user_id, file_id, w)
+	fileErr := sendFile(token, file_id, w)
 	if fileErr != nil {
 		return fileErr
 	}

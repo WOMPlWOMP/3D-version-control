@@ -3,7 +3,7 @@ use crate::utility::token::*;
 use reqwest::Client;
 
 pub async fn generate_token() -> Result<(), reqwest::Error> {
-    let mut token = get_token().await.unwrap();
+    let mut token = get_token().await;
 
     if token != "" {
         return Ok(());
@@ -16,7 +16,7 @@ pub async fn generate_token() -> Result<(), reqwest::Error> {
         .await?;
 
     token = res.headers().get("token").unwrap().to_str().unwrap().to_string();
-    store_token(token).await.unwrap();
+    store_token(token).await;
 
     Ok(())
 }

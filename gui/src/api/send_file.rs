@@ -17,7 +17,7 @@ pub async fn send_file(file: web_sys::File) -> Result<(), reqwest::Error> {
     let data: Vec<u8> = js_sys::Uint8Array::new(&array_buffer)
         .to_vec();
 
-    let token = get_token().await.unwrap();
+    let token = get_token().await;
 
     let client = Client::new();
     let _res = client

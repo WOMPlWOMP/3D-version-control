@@ -16,13 +16,11 @@ struct Args {
     token: String
 }
 
-pub async fn store_token(token: String) -> Result<(), ()> {
+pub async fn store_token(token: String) {
     let args = to_value(&Args { token }).unwrap();
     invoke("save_token", args).await;
-    Ok(())
 }
 
-pub async fn get_token() -> Result<String, ()> {
-    let token = invoke_without_args("get_token").await.as_string().unwrap_or_default();
-    Ok(token)
+pub async fn get_token() -> String {
+    invoke_without_args("get_token").await.as_string().unwrap_or_default()
 }

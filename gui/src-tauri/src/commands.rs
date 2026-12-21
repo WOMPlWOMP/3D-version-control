@@ -1,5 +1,3 @@
- use std::env::var;
-
 #[tauri::command]
 pub fn save_token(token: String) {
     println!("set{:?}", token);

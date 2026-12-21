@@ -15,7 +15,6 @@ console_error_panic_hook = "0.1.7"
 leptos-use = "0.20.0"
 leptos-use-window-size = "0.20.1"
 reqwest = "0.13.5"
-keyring = "4.2.0"
 
 [workspace]
 members = ["src-tauri"]

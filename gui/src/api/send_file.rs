@@ -3,8 +3,6 @@ use reqwest::Client;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen::prelude::*;
 
-use crate::utility::get_token::*;
-
 pub async fn send_file(file: web_sys::File) -> Result<(), String> {
     let array_buffer_promise: JsFuture = file
         .array_buffer()
@@ -17,7 +15,7 @@ pub async fn send_file(file: web_sys::File) -> Result<(), String> {
     let data: Vec<u8> = js_sys::Uint8Array::new(&array_buffer)
         .to_vec();
 
-    let token = get_token().unwrap();
+    let token = "".to_string();
 
     let client = Client::new();
     let res = client

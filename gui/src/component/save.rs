@@ -1,5 +1,4 @@
 use crate::api::send_file::*;
-use crate::utility::save_token::*;
 
 use leptos::prelude::*;
 use leptos::web_sys;
@@ -18,12 +17,6 @@ pub fn Save() -> impl IntoView {
             send_file(file).await;
         });
     };
-
-    Effect::new(move || {
-        spawn_local(async move {
-            store_token().await;
-        });
-    });
 
     view! {
         <div>

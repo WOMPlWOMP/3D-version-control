@@ -6,7 +6,7 @@ import (
 )
 
 func fileReceive(w http.ResponseWriter, r *http.Request) {
-	enableCors(w)
+	enableCors(w, r)
 
 	data, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -14,7 +14,7 @@ func fileReceive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token := r.Header.Get("token")
+	token := r.Header.Get("Token")
 	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
 		return
@@ -34,7 +34,7 @@ func fileReceive(w http.ResponseWriter, r *http.Request) {
 }
 
 func token(w http.ResponseWriter, r *http.Request) {
-	enableCors(w)
+	enableCors(w, r)
 
 	token := generateID()
 
@@ -44,14 +44,14 @@ func token(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("token", token)
+	w.Header().Set("Token", token)
 	w.WriteHeader(http.StatusCreated)
 }
 
 func filesNames(w http.ResponseWriter, r *http.Request) {
-	enableCors(w)
+	enableCors(w, r)
 
-	token := r.Header.Get("token")
+	token := r.Header.Get("Token")
 	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
 		return
@@ -65,9 +65,9 @@ func filesNames(w http.ResponseWriter, r *http.Request) {
 }
 
 func fileSend(w http.ResponseWriter, r *http.Request) {
-	enableCors(w)
+	enableCors(w, r)
 
-	token := r.Header.Get("token")
+	token := r.Header.Get("Token")
 	if token == "" {
 		w.WriteHeader(http.StatusNotFound)
 		return

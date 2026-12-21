@@ -23,6 +23,6 @@ pub async fn store_token(token: String) -> Result<(), ()> {
 }
 
 pub async fn get_token() -> Result<String, ()> {
-    let token = invoke_without_args("get_token").await.as_string().unwrap();
+    let token = invoke_without_args("get_token").await.as_string().unwrap_or_default();
     Ok(token)
 }

@@ -1,9 +1,11 @@
+use crate::utility::token::*;
+
 use leptos::web_sys;
 use reqwest::Client;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen::prelude::*;
 
-pub async fn send_file(file: web_sys::File) -> Result<(), String> {
+pub async fn send_file(file: web_sys::File) -> Result<(), reqwest::Error> {
     let array_buffer_promise: JsFuture = file
         .array_buffer()
         .into();
@@ -15,15 +17,15 @@ pub async fn send_file(file: web_sys::File) -> Result<(), String> {
     let data: Vec<u8> = js_sys::Uint8Array::new(&array_buffer)
         .to_vec();
 
-    let token = "".to_string();
+    let token = get_token().await.unwrap();
 
     let client = Client::new();
-    let res = client
-        .post("http://localhost:80/api/send")
+    let _res = client
+        .post("http://localhost:80/api/file")
         .body(data)
         .header("Token", &token)
         .send()
-        .await;
+        .await?;
 
     Ok(())
 }

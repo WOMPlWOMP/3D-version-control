@@ -17,8 +17,8 @@ fn main() {
         view! {
             <>
                 <div class:input style:width=move || width_format(width.get()) >
-                    <Save/>
-                    <Acces/>
+                    <Save />
+                    <Acces />
                 </div>
 
                 <Sizer class:sizer func=set_width />

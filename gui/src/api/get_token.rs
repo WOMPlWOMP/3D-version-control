@@ -1,14 +1,22 @@
+use crate::utility::token::*;
+
 use reqwest::Client;
 
-pub async fn generate_token() -> Result<String, reqwest::Error> {
-    let client = Client::new();
+pub async fn generate_token() -> Result<(), reqwest::Error> {
+    let mut token = get_token().await.unwrap();
 
-    let res: reqwest::Response = client
+    if token != "" {
+        return Ok(());
+    }
+
+    let client = Client::new();
+    let res = client
         .get("http://localhost:80/api/token")
         .send()
         .await?;
 
-    let token = res.headers().get("token").unwrap().to_str().unwrap();
+    token = res.headers().get("token").unwrap().to_str().unwrap().to_string();
+    store_token(token).await.unwrap();
 
-    Ok(token.to_string())
+    Ok(())
 }

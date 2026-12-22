@@ -7,8 +7,8 @@ import (
 func Handler(mux *http.ServeMux) {
 	loadDatabase()
 
-	mux.HandleFunc("/api/token", token)
-	mux.HandleFunc("/api/file", fileReceive)
-	mux.HandleFunc("/api/files", filesNames)
-	mux.HandleFunc("/api/files/{id}", fileSend)
+	mux.Handle("/api/token", enableCors(http.HandlerFunc(token)))
+	mux.Handle("/api/file", enableCors(checkHeader(http.HandlerFunc(fileReceive))))
+	mux.Handle("/api/files", enableCors(checkHeader(http.HandlerFunc(filesNames))))
+	mux.Handle("/api/files/{id}", enableCors(checkHeader(http.HandlerFunc(fileSend))))
 }

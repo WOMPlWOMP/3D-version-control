@@ -6,14 +6,14 @@ use leptos::task::spawn_local;
 #[component]
 pub fn Acces() -> impl IntoView{
     let (names, set_names) = signal::<Vec<String>>(Vec::new());
+    if names.get().is_empty(){
+        set_names.set(vec!["You have yet saved files".to_string()]);
+    }
 
     Effect::new(move |_| {
         spawn_local(async move {
             set_names.set(get_files().await.unwrap());
-
-            if names.get().is_empty(){
-            set_names.set(vec!["You have none saved files".to_string()]);
-        }});
+        });
     });
 
     view! {

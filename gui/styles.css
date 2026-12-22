@@ -59,9 +59,13 @@ ul{
 li{
     list-style-type: none;
     padding: 10px;
+}
+
+.files{
     border: 1px solid black;
     border-radius: 2px;
     background-color: #95715bc2;
     box-shadow: 1px 1px 1px black;
     color: #9e1b1d;
+    cursor: pointer;
 }

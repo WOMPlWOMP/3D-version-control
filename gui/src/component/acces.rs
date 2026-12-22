@@ -21,7 +21,7 @@ pub fn Acces() -> impl IntoView{
             <ul>
             {
                 names.get().into_iter()
-                    .map(|n| view! {<li>{ n }</li>})
+                    .map(|n| view! {<li class={move || if n == "You have yet saved files" { "" } else { "files" } } >{ n.clone() }</li>})
                     .collect_view()
             }
             </ul>

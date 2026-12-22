@@ -5,24 +5,32 @@ use leptos::task::spawn_local;
 
 #[component]
 pub fn Acces() -> impl IntoView{
-    let (names, set_names) = signal::<Vec<String>>(Vec::new());
-    if names.get().is_empty(){
-        set_names.set(vec!["You have yet saved files".to_string()]);
-    }
+    let (names, set_names) = signal::<Vec<String>>(Vec::new());    
 
-    Effect::new(move |_| {
-        spawn_local(async move {
-            set_names.set(get_files().await.unwrap());
-        });
+    spawn_local(async move {
+        set_names.set(get_files().await.unwrap());
     });
+
+    let handle_view = move || {
+        let curr = names.get();
+
+        if curr.is_empty() {
+            view! { <li>"You have yet saved files"</li>}.into_any()
+        }
+        else {
+            curr
+                .into_iter()
+                .map(|n| view! {<li class="files" >{ n }</li>})
+                .collect_view()
+                .into_any()
+        }
+    };
 
     view! {
         <div>
             <ul>
             {
-                names.get().into_iter()
-                    .map(|n| view! {<li class={move || if n == "You have yet saved files" { "" } else { "files" } } >{ n.clone() }</li>})
-                    .collect_view()
+                handle_view
             }
             </ul>
         </div>

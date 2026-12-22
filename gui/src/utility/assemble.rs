@@ -13,5 +13,7 @@ pub fn assemble_names(res: String) -> Vec<String> {
         }
     }
 
+    vec.push(curr);
+
     vec
 }

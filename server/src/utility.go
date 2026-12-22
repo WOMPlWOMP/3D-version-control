@@ -36,10 +36,19 @@ func saveFile(token string, data []byte) error {
 }
 
 func writeBytes(files []string, w http.ResponseWriter) error {
-	for _, v := range files {
+	for i, v := range files {
 		_, err := w.Write([]byte(v))
 		if err != nil {
 			return err
+		}
+
+		if i == len(files)-1 {
+			break
+		}
+
+		_, sepErr := w.Write([]byte("|"))
+		if sepErr != nil {
+			return sepErr
 		}
 	}
 

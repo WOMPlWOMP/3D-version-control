@@ -12,11 +12,11 @@ Install dependencies
 ## Usage
 After installation there will be two directories
 - gui
-  - ```bashcargo tauri dev``` -> development
-  - ```bashcargo tauri build``` -> production
+  - ```cargo tauri dev``` -> development
+  - ```cargo tauri build``` -> production
 - server
-  - ```bashgo run .``` -> development
-  - ```bashgo build .``` -> production
+  - ```go run .``` -> development
+  - ```go build .``` -> production
 
 ## LICENSE
 [MIT](https://choosealicense.com/licenses/mit/)

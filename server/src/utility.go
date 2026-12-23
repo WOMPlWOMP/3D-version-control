@@ -1,0 +1,70 @@
+package src
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"uuid"
+)
+
+func generateID() string {
+	return uuid.New().String()
+}
+
+func saveFile(token string, data []byte) error {
+	_, err := os.ReadDir(fmt.Sprintf("file/%v", token))
+	if err != nil {
+		dirErr := os.Mkdir(fmt.Sprintf("file/%v", token), 0777)
+		if dirErr != nil {
+			return dirErr
+		}
+	}
+
+	fileID := generateID()
+
+	saveErr := saveFileIDdb(token, fileID)
+	if saveErr != nil {
+		return saveErr
+	}
+
+	writeErr := os.WriteFile(fmt.Sprintf("file/%v/%v", token, fileID), data, 0777)
+	if writeErr != nil {
+		return writeErr
+	}
+
+	return nil
+}
+
+func writeBytes(files []string, w http.ResponseWriter) error {
+	for i, v := range files {
+		_, err := w.Write([]byte(v))
+		if err != nil {
+			return err
+		}
+
+		if i == len(files)-1 {
+			break
+		}
+
+		_, sepErr := w.Write([]byte("|"))
+		if sepErr != nil {
+			return sepErr
+		}
+	}
+
+	return nil
+}
+
+func sendFile(token string, file_id string, w http.ResponseWriter) error {
+	data, err := os.ReadFile(fmt.Sprintf("file/%v/%v", token, file_id))
+	if err != nil {
+		return err
+	}
+
+	res, err := w.Write(data)
+	if err != nil || res < 0 {
+		return err
+	}
+
+	return nil
+}

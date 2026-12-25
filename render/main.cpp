@@ -10,7 +10,7 @@
 
 int main(){
     WSADATA wsadata;
-    struct addrinfo *result = NULL, *ptr = NULL, hints;
+    struct addrinfo *result = NULL, hints;
     int iResult, iSendResult;
     char recvbuf[DEFAULT_BUFLEN];
     int recvbuflen = DEFAULT_BUFLEN;
@@ -72,38 +72,54 @@ int main(){
         return 1;
     }
 
-    do
-    {
-        iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
-        if (iResult > 0) {
-            printf("Data received: %s\n", recvbuf);
+    while (ClientSocket != INVALID_SOCKET){
+        do
+        {
+            iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
+            if (iResult > 0) {
+                printf("Data size: %d\n", iResult);
 
-            iSendResult = send(ClientSocket, recvbuf, iResult, 0);
-            if (iSendResult == SOCKET_ERROR){
-                printf("send failed: %d\n", WSAGetLastError());
+                iSendResult = send(ClientSocket, recvbuf, iResult, 0);
+                if (iSendResult == SOCKET_ERROR){
+                    printf("send failed: %d\n", WSAGetLastError());
+                    closesocket(ClientSocket);
+                    closesocket(ListenSocket);
+                    WSACleanup();
+                    return 1;
+                }
+            }
+            else if (iResult == 0) {
+                printf("Connection closing...\n");
+            }
+            else {
+                printf("recv failed: %d\n", WSAGetLastError());
                 closesocket(ClientSocket);
+                closesocket(ListenSocket);
                 WSACleanup();
                 return 1;
             }
-        }
-        else if (iResult == 0) {
-            printf("Connection closing...\n");
-        }
-        else {
-            printf("recv failed: %d\n", WSAGetLastError());
+            
+        } while (iResult > 0);
+
+        iResult = shutdown(ClientSocket, SD_SEND);
+        if (iResult == SOCKET_ERROR) {
+            printf("shutdown failed with error: %d\n", WSAGetLastError());
             closesocket(ClientSocket);
+            closesocket(ListenSocket);
             WSACleanup();
             return 1;
         }
 
-    } while (iResult > 0);
-    
-    iResult = shutdown(ClientSocket, SD_SEND);
-    if (iResult == SOCKET_ERROR) {
-        printf("shutdown failed with error: %d\n", WSAGetLastError());
         closesocket(ClientSocket);
-        WSACleanup();
-        return 1;
+        ClientSocket = INVALID_SOCKET;
+
+        ClientSocket = accept(ListenSocket, NULL, NULL);
+        if (ClientSocket == INVALID_SOCKET) {
+            printf("accept failed: %d\n", WSAGetLastError());
+            closesocket(ListenSocket);
+            WSACleanup();
+            return 1;
+        }
     }
 
     closesocket(ListenSocket);

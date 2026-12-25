@@ -6,11 +6,16 @@
 #pragma comment(lib, "Ws2_32.lib")
 
 #define PORT "90"
+#define DEFAULT_BUFLEN 512
 
 int main(){
     WSADATA wsadata;
-    int iResult;
     struct addrinfo *result = NULL, *ptr = NULL, hints;
+    int iResult, iSendResult;
+    char recvbuf[DEFAULT_BUFLEN];
+    int recvbuflen = DEFAULT_BUFLEN;
+
+    printf("Server starting on port %s\n", PORT);
 
     iResult = WSAStartup(MAKEWORD(2, 2), &wsadata);
     if (iResult != 0) {
@@ -51,7 +56,7 @@ int main(){
     }
 
     if (listen(ListenSocket, SOMAXCONN) == SOCKET_ERROR){
-        printf("Listen failed with error: %d\n", WSAGetLastError());
+        printf("listen failed with error: %d\n", WSAGetLastError());
         closesocket(ListenSocket);
         WSACleanup();
         return 1;
@@ -67,5 +72,42 @@ int main(){
         return 1;
     }
 
+    do
+    {
+        iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
+        if (iResult > 0) {
+            printf("Data received: %s\n", recvbuf);
+
+            iSendResult = send(ClientSocket, recvbuf, iResult, 0);
+            if (iSendResult == SOCKET_ERROR){
+                printf("send failed: %d\n", WSAGetLastError());
+                closesocket(ClientSocket);
+                WSACleanup();
+                return 1;
+            }
+        }
+        else if (iResult == 0) {
+            printf("Connection closing...\n");
+        }
+        else {
+            printf("recv failed: %d\n", WSAGetLastError());
+            closesocket(ClientSocket);
+            WSACleanup();
+            return 1;
+        }
+
+    } while (iResult > 0);
+    
+    iResult = shutdown(ClientSocket, SD_SEND);
+    if (iResult == SOCKET_ERROR) {
+        printf("shutdown failed with error: %d\n", WSAGetLastError());
+        closesocket(ClientSocket);
+        WSACleanup();
+        return 1;
+    }
+
     closesocket(ListenSocket);
+    WSACleanup();
+
+    return 0;
 }

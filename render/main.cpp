@@ -11,6 +11,23 @@
 
 using namespace std;
 
+struct Headers{
+    string ContentType;
+    int ContentLength;
+};
+
+int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res){
+    if (send(ClientSocket, res, sizeof(res) - 1, 0) == SOCKET_ERROR){
+        printf("send failed: %d\n", WSAGetLastError());
+        closesocket(ClientSocket);
+        closesocket(ListenSocket);
+        WSACleanup();
+        return 1;
+    }
+
+    return 0;
+}
+
 int main(){
     WSADATA wsadata;
     struct addrinfo *result = NULL, hints;
@@ -79,6 +96,7 @@ int main(){
         bool checked = false;
         vector<string> v;
         int iSendResult = 0;
+        Headers headers;
         do
         {
             iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
@@ -108,18 +126,25 @@ int main(){
                     }
                     checked = true;
 
+                    if (v.size() == 0) {
+                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        break;
+                    }
+
                     int pos = 0;
                     string curr = v[0] + " ";
-                    idx = 0;
+                    string str = "";
 
                     i = 0;
-                    while (i < curr.length())
+                    while (i < curr.length() && iSendResult == 0)
                     {
                         if (curr[i] == ' '){
                             switch (pos)
                             {
                                 case 0:
-                                    if (c != "GET") {
+                                    if (str != "GET") {
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res);
@@ -127,14 +152,14 @@ int main(){
 
                                     break;
                                 case 1:
-                                    if (c != "/"){
+                                    if (str != "/"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res);
                                     }
                                     break;
                                 case 2:
-                                    if (c != "HTTP/1.1"){
+                                    if (str != "HTTP/1.1"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res);
@@ -142,21 +167,70 @@ int main(){
                                     break;
                             }
                             
-                            memset(c, '\0', sizeof(c));
+                            str = "";
                             pos++;
                         }
                         else {
-                            c[idx] = curr[i];
-                            idx++;
+                            str += curr[i];
                         }
 
                         i++;
                     }
 
-                    if (pos != 3) {
+                    if (pos != 3 && iSendResult == 0) {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
                         iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                    }
+
+                    if (iSendResult != 0){
+                        break;
+                    }
+
+                    i = 1;
+                    while (i < v.size()){
+                        curr = v[i];
+                        int length = curr.length();
+                        string key = "";
+                        string value = "";
+
+                        int j = 0;
+                        while(j < length && curr[j] != ':'){
+                            key += curr[j];
+                            j++;
+                        }
+
+                        if (j + 2 > length) {
+                            break;
+                        }
+
+                        j += 2;
+                        while(j < length){
+                            value += curr[j];
+                            j++;
+                        }
+
+                        if (key == "Content-Length") {
+                            headers.ContentLength = atoi(value.c_str());
+                        }
+
+                        if (key == "Content-Type") {
+                            headers.ContentType = value;
+                        }
+                    }
+
+                    if (headers.ContentLength == NULL || headers.ContentType == "") {
+                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        break;
+                    }
+
+                    if (headers.ContentType != "model/obj"){
+                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        break;
                     }
                 }
 
@@ -200,18 +274,6 @@ int main(){
 
     closesocket(ListenSocket);
     WSACleanup();
-
-    return 0;
-}
-
-int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char res[64]){
-    if (send(ClientSocket, res, sizeof(res) - 1, 0) == SOCKET_ERROR){
-        printf("send failed: %d\n", WSAGetLastError());
-        closesocket(ClientSocket);
-        closesocket(ListenSocket);
-        WSACleanup();
-        return 1;
-    }
 
     return 0;
 }

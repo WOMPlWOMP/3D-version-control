@@ -2,16 +2,19 @@
 #include <WS2tcpip.h>
 #include <ws2def.h>
 #include <iostream> 
+#include <vector>
 
 #pragma comment(lib, "Ws2_32.lib")
 
 #define PORT "90"
 #define DEFAULT_BUFLEN 512
 
+using namespace std;
+
 int main(){
     WSADATA wsadata;
     struct addrinfo *result = NULL, hints;
-    int iResult, iSendResult;
+    int iResult;
     char recvbuf[DEFAULT_BUFLEN];
     int recvbuflen = DEFAULT_BUFLEN;
 
@@ -73,19 +76,92 @@ int main(){
     }
 
     while (ClientSocket != INVALID_SOCKET){
+        bool checked = false;
+        vector<string> v;
+        int iSendResult = 0;
         do
         {
             iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
             if (iResult > 0) {
-                printf("Data size: %d\n", iResult);
+                if (!checked) {
+                    char c[32];
+                    int idx = 0;
 
-                iSendResult = send(ClientSocket, recvbuf, iResult, 0);
-                if (iSendResult == SOCKET_ERROR){
-                    printf("send failed: %d\n", WSAGetLastError());
-                    closesocket(ClientSocket);
-                    closesocket(ListenSocket);
-                    WSACleanup();
-                    return 1;
+                    int i = 0;
+                    while(i < iResult){
+                        if (recvbuf[i] == '\n'){
+                            if(c[0] == '\0') break;
+                            v.push_back(c);
+                            memset(c, '\0', sizeof(c));
+                            idx = 0;
+                        }
+                        else if (recvbuf[i] == '\r'){
+                            i++;
+                            continue;
+                        }
+                        else{
+                            c[idx] = recvbuf[i];
+                            idx++;
+                        }
+    
+                        i++;
+                    }
+                    checked = true;
+
+                    int pos = 0;
+                    string curr = v[0] + " ";
+                    idx = 0;
+
+                    i = 0;
+                    while (i < curr.length())
+                    {
+                        if (curr[i] == ' '){
+                            switch (pos)
+                            {
+                                case 0:
+                                    if (c != "GET") {
+                                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                    }
+
+                                    break;
+                                case 1:
+                                    if (c != "/"){
+                                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                    }
+                                    break;
+                                case 2:
+                                    if (c != "HTTP/1.1"){
+                                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                    }
+                                    break;
+                            }
+                            
+                            memset(c, '\0', sizeof(c));
+                            pos++;
+                        }
+                        else {
+                            c[idx] = curr[i];
+                            idx++;
+                        }
+
+                        i++;
+                    }
+
+                    if (pos != 3) {
+                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                    }
+                }
+
+                if (iSendResult != 0) {
+                    break;
                 }
             }
             else if (iResult == 0) {
@@ -124,6 +200,18 @@ int main(){
 
     closesocket(ListenSocket);
     WSACleanup();
+
+    return 0;
+}
+
+int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char res[64]){
+    if (send(ClientSocket, res, sizeof(res) - 1, 0) == SOCKET_ERROR){
+        printf("send failed: %d\n", WSAGetLastError());
+        closesocket(ClientSocket);
+        closesocket(ListenSocket);
+        WSACleanup();
+        return 1;
+    }
 
     return 0;
 }

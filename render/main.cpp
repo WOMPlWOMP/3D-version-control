@@ -95,15 +95,19 @@ int main(){
 
     while (ClientSocket != INVALID_SOCKET){
         bool checkedHeaders = false;
+        int headerSize = 0;
+        vector<string> packets;
+        
         vector<string> v;
-        int iSendResult = 0;
         Headers headers;
+
+        int iSendResult = 0;
         do
         {
             iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
             if (iResult > 0) {
                 if (!checkedHeaders) {
-                    char c[32];
+                    char c[128];
                     int idx = 0;
 
                     int i = 0;
@@ -126,6 +130,8 @@ int main(){
                         i++;
                     }
 
+                    headerSize = i;
+
                     if (v.size() == 0) {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
@@ -141,27 +147,28 @@ int main(){
                     while (i < curr.length() && iSendResult == 0)
                     {
                         if (curr[i] == ' '){
+                            printf("%s\n", str.c_str());
                             switch (pos)
                             {
                                 case 0:
-                                    if (str != "GET") {
+                                    if (str != "POST") {
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
-
+                                    
                                     break;
-                                case 1:
+                                    case 1:
                                     if (str != "/"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
-
+                                        
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
                                     break;
-                                case 2:
+                                    case 2:
                                     if (str != "HTTP/1.1"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
-
+                                        
                                         iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
                                     break;
@@ -176,7 +183,6 @@ int main(){
 
                         i++;
                     }
-
                     
                     if (pos != 3 && iSendResult == 0) {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
@@ -229,10 +235,10 @@ int main(){
                         iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                         break;
                     }
-
+                    
                     if (headers.ContentType != "model/obj"){
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
-
+                        
                         iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                         break;
                     }
@@ -243,6 +249,17 @@ int main(){
                 if (iSendResult != 0) {
                     break;
                 }
+
+                string str = "";
+                int i = headerSize;
+                while (i < iResult){
+                    str += recvbuf[i];
+                    
+                    i++;
+                }
+
+                packets.push_back(str);
+                headerSize = 0;
             }
             else if (iResult == 0) {
                 printf("Connection closing...\n");

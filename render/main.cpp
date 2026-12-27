@@ -16,8 +16,9 @@ struct Headers{
     int ContentLength;
 };
 
-int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res){
-    if (send(ClientSocket, res, sizeof(res) - 1, 0) == SOCKET_ERROR){
+int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res, int buflen){
+    int iSendResult = send(ClientSocket, res, buflen, 0);
+    if (iSendResult == SOCKET_ERROR){
         printf("send failed: %d\n", WSAGetLastError());
         closesocket(ClientSocket);
         closesocket(ListenSocket);
@@ -25,7 +26,7 @@ int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res){
         return 1;
     }
 
-    return 0;
+    return iSendResult;
 }
 
 int main(){
@@ -93,7 +94,7 @@ int main(){
     }
 
     while (ClientSocket != INVALID_SOCKET){
-        bool checked = false;
+        bool checkedHeaders = false;
         vector<string> v;
         int iSendResult = 0;
         Headers headers;
@@ -101,7 +102,7 @@ int main(){
         {
             iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
             if (iResult > 0) {
-                if (!checked) {
+                if (!checkedHeaders) {
                     char c[32];
                     int idx = 0;
 
@@ -124,12 +125,11 @@ int main(){
     
                         i++;
                     }
-                    checked = true;
 
                     if (v.size() == 0) {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                         break;
                     }
 
@@ -147,7 +147,7 @@ int main(){
                                     if (str != "GET") {
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
 
                                     break;
@@ -155,14 +155,14 @@ int main(){
                                     if (str != "/"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
                                     break;
                                 case 2:
                                     if (str != "HTTP/1.1"){
                                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                                     }
                                     break;
                             }
@@ -177,15 +177,18 @@ int main(){
                         i++;
                     }
 
+                    
                     if (pos != 3 && iSendResult == 0) {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
-
-                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                     }
 
                     if (iSendResult != 0){
                         break;
                     }
+
+                    headers.ContentLength = -1;
 
                     i = 1;
                     while (i < v.size()){
@@ -217,21 +220,24 @@ int main(){
                         if (key == "Content-Type") {
                             headers.ContentType = value;
                         }
+                        i++;
                     }
 
-                    if (headers.ContentLength == NULL || headers.ContentType == "") {
+                    if (headers.ContentLength == -1 || headers.ContentType == "") {
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                         break;
                     }
 
                     if (headers.ContentType != "model/obj"){
                         char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
 
-                        iSendResult = sendResponse(ListenSocket, ClientSocket, res);
+                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
                         break;
                     }
+                    
+                    checkedHeaders = true;
                 }
 
                 if (iSendResult != 0) {

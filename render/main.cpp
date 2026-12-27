@@ -271,6 +271,13 @@ int main(){
                 headerSize = 0;
                 bodySize += str.size();
 
+                if (bodySize > headers.ContentLength){
+                    char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+                        
+                    iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
+                    break;
+                }
+
                 if (bodySize == headers.ContentLength) {
                     printf("done");
                 }

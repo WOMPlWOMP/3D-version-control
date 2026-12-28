@@ -25,14 +25,19 @@ struct Coordinate2D {
     float x, y;
 };
 
-struct Face{
-    Coordinate3D a, b, c, d;
+struct FaceData {
+    Coordinate3D v, vn;
+    Coordinate2D vt;
+};
+
+struct Face {
+    FaceData a, b, c, d;
 };
 
 struct OBJ {
     vector<Coordinate3D> vertex;
     vector<Coordinate3D> vertexNormal;
-    vector<Coordinate2D> textureCoordination;
+    vector<Coordinate2D> vertexTexture;
     vector<Face> faces;
 };
 
@@ -70,6 +75,69 @@ void saveCoordinate3D(string str, int &i, Coordinate3D &v) {
         i++;
     }
 };
+
+void saveCoordinate2D(string str, int &i, Coordinate2D &t){
+    int idx = 0;
+    char c[32];
+
+    while (i < str.length()){
+        if (str[i] == '\n'){
+            t.y = stof(c);
+            break;
+        }
+
+        if (str[i] == ' '){
+            t.y = stof(c);
+
+            memset(c, '\0', sizeof(c));
+            idx = 0;
+        }
+        else {
+            c[idx] = str[i],
+            idx++;
+        }
+
+        i++;
+    }
+}
+
+FaceData assembleFaceData(OBJ obj, string str, int &i){
+    FaceData fd;
+    int idx = 0;
+    char c[32];
+    int pos = 0;
+
+    while (i < str.length()){
+        if (str[i] == ' ' || str[i] == '\n'){
+            fd.vt = obj.vertexTexture[stof(c) + 1];
+            break;
+        }
+
+        if (str[i] == '/'){
+            switch (pos)
+            {
+            case 0:
+                fd.v = obj.vertex[stof(c) + 1];
+                break;
+            case 1:
+                fd.vn = obj.vertexNormal[stof(c) + 1];
+                break;
+            }
+
+            memset(c, '\0', sizeof(c));
+            idx = 0;
+            pos++;
+        }
+        else {
+            c[idx] = str[i];
+            idx++;
+        }
+
+        i++;
+    }
+
+    return fd;
+}
 
 int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res, int buflen){
     int iSendResult = send(ClientSocket, res, buflen, 0);
@@ -367,10 +435,37 @@ int main(){
                             obj.vertexNormal.push_back(v);
                         }
                         else if (c == "vt"){
-
+                            Coordinate2D t;
+                            saveCoordinate2D(str, i, t);
+                            obj.vertexTexture.push_back(t);
                         }
                         else if (c == "f"){
+                            Face f;
 
+                            int j = 0;
+                            while (j < 4)
+                            {
+                                FaceData fc = assembleFaceData(obj, str, i);
+                                switch (j)
+                                {
+                                case 0:
+                                    f.a = fc;
+                                    break;
+                                case 1:
+                                    f.b = fc;
+                                    break;
+                                case 2:
+                                    f.c = fc;
+                                    break;
+                                case 3:
+                                    f.d = fc;
+                                    break;
+                                }
+
+                                j++;
+                            }
+
+                            obj.faces.push_back(f);
                         }
 
                         i++;

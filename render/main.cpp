@@ -43,9 +43,10 @@ struct OBJ {
 
 void saveCoordinate3D(string str, int &i, Coordinate3D &v) {
     int idx = 0;
-    char c[32];
+    char c[64];
     int pos = 0;
 
+    i++;
     while (i < str.length()){
         if (str[i] == '\n'){
             v.z = stof(c);
@@ -78,8 +79,9 @@ void saveCoordinate3D(string str, int &i, Coordinate3D &v) {
 
 void saveCoordinate2D(string str, int &i, Coordinate2D &t){
     int idx = 0;
-    char c[32];
+    char c[64];
 
+    i++;
     while (i < str.length()){
         if (str[i] == '\n'){
             t.y = stof(c);
@@ -104,7 +106,7 @@ void saveCoordinate2D(string str, int &i, Coordinate2D &t){
 FaceData assembleFaceData(OBJ &obj, string str, int &i){
     FaceData fd;
     int idx = 0;
-    char c[32];
+    char c[64];
     int pos = 0;
 
     while (i < str.length()){
@@ -368,12 +370,12 @@ int main(){
                         break;
                     }
                     
-                    if (headers.ContentType != "model/obj"){
-                        char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
+                    // if (headers.ContentType != "model/obj"){
+                    //     char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
                         
-                        iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
-                        break;
-                    }
+                    //     iSendResult = sendResponse(ListenSocket, ClientSocket, res, sizeof(res) - 1);
+                    //     break;
+                    // }
                     
                     checkedHeaders = true;
                 }
@@ -411,40 +413,39 @@ int main(){
                     }
 
                     OBJ obj;
-                    char c[32];
 
                     i = 0;
                     while (i < str.length())
                     {
-                        int idx = 0;
+                        string curr = "";
                         while (i < str.length()){
                             if (str[i] == ' ') break;
-                            c[idx] = str[i];
-                            idx++;
+                            curr += str[i];
                             i++;
                         }
-
-                        if (c == "v"){
+                        
+                        if (curr == "v"){
                             Coordinate3D v;
                             saveCoordinate3D(str, i, v);
                             obj.vertex.push_back(v);
                         }
-                        else if (c == "vn") {
+                        else if (curr == "vn") {
                             Coordinate3D v;
                             saveCoordinate3D(str, i, v);
                             obj.vertexNormal.push_back(v);
                         }
-                        else if (c == "vt"){
+                        else if (curr == "vt"){
                             Coordinate2D t;
                             saveCoordinate2D(str, i, t);
                             obj.vertexTexture.push_back(t);
                         }
-                        else if (c == "f"){
+                        else if (curr == "f"){
                             Face f;
 
                             int j = 0;
                             while (j < 4)
                             {
+                                i++;
                                 FaceData fc = assembleFaceData(obj, str, i);
                                 switch (j)
                                 {
@@ -467,10 +468,17 @@ int main(){
 
                             obj.faces.push_back(f);
                         }
+                        else {
+                            while (i < str.length()){
+                                if (str[i] == '\n') break;
+                                i++;
+                            }
+                        }
 
                         i++;
                     }
-                    
+
+                    printf("done");
                 }
             }
             else if (iResult == 0) {

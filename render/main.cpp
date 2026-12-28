@@ -3,6 +3,7 @@
 #include <ws2def.h>
 #include <iostream> 
 #include <vector>
+#include <string>
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -13,7 +14,61 @@ using namespace std;
 
 struct Headers{
     string ContentType;
-    int ContentLength;
+    float ContentLength;
+};
+
+struct Coordinate3D {
+    float x, y, z;
+};
+
+struct Coordinate2D {
+    float x, y;
+};
+
+struct Face{
+    Coordinate3D a, b, c, d;
+};
+
+struct OBJ {
+    vector<Coordinate3D> vertex;
+    vector<Coordinate3D> vertexNormal;
+    vector<Coordinate2D> textureCoordination;
+    vector<Face> faces;
+};
+
+void saveCoordinate3D(string str, int &i, Coordinate3D &v) {
+    int idx = 0;
+    char c[32];
+    int pos = 0;
+
+    while (i < str.length()){
+        if (str[i] == '\n'){
+            v.z = stof(c);
+            break;
+        }
+
+        if (str[i] == ' '){
+            switch (pos)
+            {
+            case 0:
+                v.x = stof(c);
+                break;
+            case 1:
+                v.y = stof(c);
+                break;
+            }
+
+            memset(c, '\0', sizeof(c));
+            idx = 0;
+            pos++;
+        }
+        else {
+            c[idx] = str[i],
+            idx++;
+        }
+
+        i++;
+    }
 };
 
 int sendResponse(SOCKET ListenSocket, SOCKET ClientSocket, char* res, int buflen){
@@ -269,7 +324,7 @@ int main(){
 
                 packets.push_back(str);
                 headerSize = 0;
-                bodySize += str.size();
+                bodySize += str.length();
 
                 if (bodySize > headers.ContentLength){
                     char res[64] = "HTTP/1.1 400 Bad Request\r\nContent-length: 0\r\n\r\n";
@@ -279,7 +334,48 @@ int main(){
                 }
 
                 if (bodySize == headers.ContentLength) {
-                    printf("done");
+                    string str = "";
+
+                    int i = 0;
+                    while (i < packets.size()){
+                        str += packets[i];
+                        i++;
+                    }
+
+                    OBJ obj;
+                    char c[32];
+
+                    i = 0;
+                    while (i < str.length())
+                    {
+                        int idx = 0;
+                        while (i < str.length()){
+                            if (str[i] == ' ') break;
+                            c[idx] = str[i];
+                            idx++;
+                            i++;
+                        }
+
+                        if (c == "v"){
+                            Coordinate3D v;
+                            saveCoordinate3D(str, i, v);
+                            obj.vertex.push_back(v);
+                        }
+                        else if (c == "vn") {
+                            Coordinate3D v;
+                            saveCoordinate3D(str, i, v);
+                            obj.vertexNormal.push_back(v);
+                        }
+                        else if (c == "vt"){
+
+                        }
+                        else if (c == "f"){
+
+                        }
+
+                        i++;
+                    }
+                    
                 }
             }
             else if (iResult == 0) {

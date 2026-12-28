@@ -101,7 +101,7 @@ void saveCoordinate2D(string str, int &i, Coordinate2D &t){
     }
 }
 
-FaceData assembleFaceData(OBJ obj, string str, int &i){
+FaceData assembleFaceData(OBJ &obj, string str, int &i){
     FaceData fd;
     int idx = 0;
     char c[32];

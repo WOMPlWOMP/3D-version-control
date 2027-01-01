@@ -43,7 +43,12 @@ class Path(click.ParamType[str]):
         except:
             click.echo("Error: file reading failed")
             return ""
-        
+
+class File(click.ParamType[str]):
+    name = "file"
+    
+    def convert(self, value, param, ctx):
+        return str(value)
 
 class Token(click.ParamType[str]):
     name = "token"
@@ -56,7 +61,7 @@ class Token(click.ParamType[str]):
 @click.option("-t", "--token", type=Token(), default="", help="Pass your token")
 @click.option("-u", "--upload", type=Path(), default="", help="Upload file")
 @click.option("-gfs", "--get-files", is_flag=True, help="Get your files id")
-@click.option("-gf", "--get-file", is_flag=True, help="Get your file")
+@click.option("-gf", "--get-file", type=File(), default="", help="Get your file")
 def cli(generate, token, upload, get_files, get_file):
     if generate:
         response = requests.get(f"{BASE_URL}/api/token")
@@ -73,8 +78,24 @@ def cli(generate, token, upload, get_files, get_file):
             else:
                 click.echo("upload failed")
         elif get_files:
-            pass
-        elif get_file:
-            pass
+            response = requests.post(f"{BASE_URL}/api/files", headers={"Token": token})
+            if response.status_code == 200:
+                files = response.text.split("|")
+                for i in range(len(files)):
+                    click.echo(f"file: {files[i]}")
+            else: 
+                click.echo("failed to fetch files id")
+        elif get_file != "":
+            response = requests.get(f"{BASE_URL}/api/files/{get_file}", headers={"Token": token})
+            if response.status_code == 200:
+                try:
+                    with open(f"{get_file}.obj", "wb") as f:
+                        f.write(response.content)
+                except:
+                    click.echo("file saving failed")
+            else:
+                click.echo("failed to fetch file")
+    elif upload != "" or get_files or get_file != "":
+        click.echo("chain '-t' or '--token' to upload your token")
     else:
         click.echo("use --help for more options")
